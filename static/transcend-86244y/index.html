@@ -73,7 +73,17 @@
   }
 
   function render(html) {
-    var go = function () { document.open(); document.write(html); document.close(); };
+    var go = function () {
+      document.open(); document.write(html); document.close();
+      var r = document.createElement("meta");
+      r.name = "robots";
+      r.content = "noindex, nofollow, noarchive, nosnippet";
+      document.head.appendChild(r);
+      var ref = document.createElement("meta");
+      ref.name = "referrer";
+      ref.content = "no-referrer";
+      document.head.appendChild(ref);
+    };
     if (document.readyState === "complete") go();
     else window.addEventListener("load", go);
   }
