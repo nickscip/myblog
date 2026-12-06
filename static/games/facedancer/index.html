@@ -294,16 +294,60 @@ const AUDIO_KEY = 'facedancer-muted';
 let muted = localStorage.getItem(AUDIO_KEY) === '1';
 const LISAN_CLIPS = ['01', '02', '03', '04', '05', '06'].map(n => `audio/lisan/lisan_${n}.mp3`);
 
+/* Web Audio for the stings: HTMLAudio has audible startup latency on mobile.
+   Buffers are decoded once after the first user gesture, then played
+   sample-accurately. Falls back to <audio> elements if Web Audio is absent. */
+const SFX_FILES = { hitAudio: 'audio/hit.mp3', missAudio: 'audio/miss.mp3' };
+let audioCtx = null, sfxBuffers = {}, lisanBuffers = [], sfxPreloading = false;
+
+function ensureAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function preloadSfx() {
+  const ctx = ensureAudioCtx();
+  if (!ctx || sfxPreloading) return;
+  sfxPreloading = true;
+  const decode = url => fetch(url)
+    .then(r => r.arrayBuffer())
+    .then(b => ctx.decodeAudioData(b))
+    .catch(() => null);
+  for (const [key, url] of Object.entries(SFX_FILES)) {
+    decode(url).then(buf => { if (buf) sfxBuffers[key] = buf; });
+  }
+  LISAN_CLIPS.forEach((url, i) => {
+    decode(url).then(buf => { if (buf) lisanBuffers[i] = buf; });
+  });
+}
+
+function playBuffer(buffer, volume) {
+  if (!buffer) return false;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return false;
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const gain = ctx.createGain();
+  gain.gain.value = volume;
+  src.connect(gain).connect(ctx.destination);
+  src.start();
+  return true;
+}
+
 function playCelebration() {
   if (muted) return;
-  const a = new Audio(LISAN_CLIPS[Math.floor(Math.random() * LISAN_CLIPS.length)]);
-  a.volume = 0.55;
-  a.play().catch(() => {});
+  const ready = lisanBuffers.filter(Boolean);
+  if (ready.length) playBuffer(ready[Math.floor(Math.random() * ready.length)], 0.55);
 }
 
 function updateSoundBtn() { $('soundBtn').textContent = muted ? '🔇' : '🔊'; }
 
 function startAmbience() {
+  ensureAudioCtx();
+  preloadSfx();
   const bg = $('bgAudio');
   bg.volume = 0.22;
   if (!muted && bg.paused) bg.play().catch(() => {});
@@ -317,6 +361,7 @@ function stopAmbience() {
 
 function playSfx(id, volume = 0.45) {
   if (muted) return;
+  if (playBuffer(sfxBuffers[id], volume)) return;
   const el = $(id);
   el.currentTime = 0;
   el.volume = volume;
@@ -328,9 +373,13 @@ function toggleSound() {
   localStorage.setItem(AUDIO_KEY, muted ? '1' : '0');
   const bg = $('bgAudio');
   if (muted) bg.pause();
-  else if ($('sRound').classList.contains('active')) {
-    bg.volume = 0.22;
-    bg.play().catch(() => {});
+  else {
+    ensureAudioCtx();
+    preloadSfx();
+    if ($('sRound').classList.contains('active')) {
+      bg.volume = 0.22;
+      bg.play().catch(() => {});
+    }
   }
   updateSoundBtn();
 }
