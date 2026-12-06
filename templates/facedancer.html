@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block body %}
+{%- if config.extra.nav.links %}
+	{% include "partials/nav.html" %}
+{%- endif %}
+<main id="main-content" class="facedancer-main">
+	<h1>{{ page.title }}</h1>
+	{{ page.content | safe }}
+	<p class="facedancer-link"><a href="/games/facedancer/" target="_blank" rel="noopener">Open fullscreen ↗</a></p>
+	<div class="facedancer-frame">
+		<iframe src="/games/facedancer/" title="Facedancer Trials" loading="lazy" allow="autoplay"></iframe>
+	</div>
+</main>
+{% include "partials/footer.html" %}
+{% include "partials/now_listening.html" %}
+{% endblock body %}
