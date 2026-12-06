@@ -13,10 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Build and deploy
-        # Using master to get latest Zola version (v0.17.1 is too old for current config)
-        uses: shalzz/zola-deploy-action@v0.19.2
+        # Zola 0.22: Duckquill v6.3.0 still uses `{% import ... as ... %}`,
+        # which Zola 0.23 no longer accepts.
+        uses: shalzz/zola-deploy-action@v0.22.0
         env:
           PAGES_BRANCH: gh-pages
           TOKEN: ${{ secrets.GITHUB_TOKEN }}

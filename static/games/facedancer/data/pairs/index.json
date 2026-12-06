@@ -1,0 +1,44 @@
+{
+  "pairs": [
+    {
+      "slug": "eminem-elijahwood",
+      "nameA": "Elijah Wood",
+      "nameB": "Eminem"
+    },
+    {
+      "slug": "natalie-portman-keira-knightley",
+      "nameA": "Keira Knightley",
+      "nameB": "Natalie Portman"
+    },
+    {
+      "slug": "elvis-khloe",
+      "nameA": "Elvis Presley",
+      "nameB": "Khloé Kardashian"
+    },
+    {
+      "slug": "javier-jeffrey",
+      "nameA": "Javier Bardem",
+      "nameB": "Jeffrey Dean Morgan"
+    },
+    {
+      "slug": "natalia-dyer-timothee-chalamet",
+      "nameA": "Natalia Dyer",
+      "nameB": "Timothée Chalamet"
+    },
+    {
+      "slug": "benicio-brad",
+      "nameA": "Benicio del Toro",
+      "nameB": "Brad Pitt"
+    },
+    {
+      "slug": "katy-zooey",
+      "nameA": "Katy Perry",
+      "nameB": "Zooey Deschanel"
+    },
+    {
+      "slug": "nina-victoria",
+      "nameA": "Nina Dobrev",
+      "nameB": "Victoria Justice"
+    }
+  ]
+}

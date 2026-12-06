@@ -11,11 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Zola
         run: |
-          curl -sL https://github.com/getzola/zola/releases/download/v0.19.2/zola-v0.19.2-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          curl -sL https://github.com/getzola/zola/releases/download/v0.22.0/zola-v0.22.0-x86_64-unknown-linux-gnu.tar.gz | tar xz
           sudo mv zola /usr/local/bin/
 
       - name: Build site
@@ -32,6 +32,9 @@ jobs:
           test -f public/fall_off.jpg
           test -f public/rss.xml
           test -f public/elasticlunr.min.js
+          test -f public/projects/facedancer/index.html
+          test -f public/games/facedancer/index.html
+          test -f public/games/facedancer/data/pairs/index.json
           echo "All expected files present."
 
       - name: Verify custom components in output
@@ -42,3 +45,5 @@ jobs:
           echo "Now-listening widget found."
           grep -q "webring" public/index.html
           echo "Webring widget found."
+          grep -q "facedancer-frame" public/projects/facedancer/index.html
+          echo "Facedancer embed found."

@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facedancer Trials</title>
+<style>
+  :root { --bg:#0d0d11; --panel:#17171d; --ink:#f2f2f4; --dim:#8b8b96;
+          --good:#39d98a; --bad:#ff4d5e; --accent:#7aa2ff; --line:#2c2c36; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;
+         display:flex; flex-direction:column; align-items:center;
+         min-height:100vh; user-select:none; padding-bottom:40px; }
+  h1 { font-size:28px; letter-spacing:.5px; margin:26px 0 4px; }
+  h2 { font-size:22px; margin:10px 0 18px; font-weight:650; }
+  h3 { font-size:13px; text-transform:uppercase; letter-spacing:.8px;
+       color:var(--dim); margin:0 0 10px; }
+  .sub { color:var(--dim); font-size:15px; }
+  .dim { color:var(--dim); font-size:14px; }
+  .screen { display:none; flex-direction:column; align-items:center;
+            justify-content:center; width:100%; padding:20px; }
+  .screen.wide { max-width:1100px; }
+  .screen.active { display:flex; }
+  img { border-radius:12px; }
+  #nav { display:flex; gap:6px; margin:18px 0 6px; }
+  .tab { background:transparent; border:1px solid transparent; color:var(--dim);
+         padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; }
+  .tab:hover { color:var(--ink); }
+  .tab.active { color:var(--ink); background:var(--panel); border-color:var(--line); }
+  button { padding:12px 30px; font-size:17px; border-radius:10px; border:0;
+           background:var(--accent); color:#0b1020; font-weight:700; cursor:pointer; }
+  .ghost { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+  .ghost:hover { border-color:#5a5a68; }
+  #menuBtn { position:fixed; top:18px; right:18px; z-index:10; padding:8px 16px;
+             font-size:14px; border-radius:8px; background:var(--panel); color:var(--dim);
+             border:1px solid #3a3a46; font-weight:600; }
+  #menuBtn:hover { color:var(--ink); border-color:#5a5a68; }
+  #soundBtn { position:fixed; top:18px; left:18px; z-index:10; padding:8px 14px;
+              font-size:15px; border-radius:8px; background:var(--panel); color:var(--dim);
+              border:1px solid #3a3a46; font-weight:600; }
+  #soundBtn:hover { color:var(--ink); border-color:#5a5a68; }
+  /* reveal + round */
+  #revealImg { max-width:min(88vw,900px); max-height:58vh; }
+  .names { display:flex; gap:60px; margin:20px 0 6px; font-size:20px; font-weight:600; }
+  .names span b { color:var(--accent); font-family:ui-monospace,Menlo,monospace;
+                  background:#23232c; border-radius:6px; padding:2px 9px; margin-right:10px; }
+  .hint { color:var(--dim); margin-top:16px; font-size:15px; }
+  kbd { font-family:ui-monospace,Menlo,monospace; background:#23232c;
+        border:1px solid #3a3a46; border-bottom-width:3px; border-radius:6px;
+        padding:1px 8px; font-size:14px; }
+  #hud { display:flex; gap:34px; font-size:15px; color:var(--dim); margin-bottom:14px; }
+  #hud b { color:var(--ink); }
+  #frame { position:relative; width:min(70vmin,520px); aspect-ratio:1; }
+  #frame img { width:100%; height:100%; object-fit:cover; display:block; }
+  #bar { width:min(70vmin,520px); height:8px; background:#26262e; border-radius:4px;
+         margin:18px 0 8px; overflow:hidden; }
+  #fill { height:100%; width:100%; background:var(--accent); border-radius:4px; }
+  #fill.low { background:var(--bad); }
+  .legend { display:flex; gap:40px; margin-top:10px; font-size:15px; color:var(--dim); }
+  .legend b { color:var(--ink); font-family:ui-monospace,Menlo,monospace; }
+  .overlay { position:absolute; inset:0; display:none; align-items:center;
+             justify-content:center; border-radius:12px; font-size:120px; font-weight:800; }
+  .overlay.show { display:flex; }
+  #ovGood { color:var(--good); background:rgba(20,40,30,.45); font-size:100px; }
+  #ovBad  { color:var(--bad); background:rgba(45,10,15,.45); }
+  #ovSlow { color:var(--dim); background:rgba(10,10,14,.65); font-size:56px; }
+  .shake { animation:shake .35s; }
+  @keyframes shake { 20%{transform:translateX(-14px)} 45%{transform:translateX(12px)}
+                     70%{transform:translateX(-8px)} 100%{transform:translateX(0)} }
+  /* results */
+  #total { font-size:52px; font-weight:800; margin:10px 0 4px; }
+  #grid { display:grid; grid-template-columns:repeat(5,minmax(130px,170px)); gap:12px; margin:20px 0; }
+  .cell { background:var(--panel); border-radius:10px; padding:8px; text-align:center; }
+  .cell img { width:100%; height:170px; object-fit:contain; border-radius:6px;
+              background:#0b0b0f; }
+  .cell .pts { font-weight:700; margin-top:6px; font-size:16px; }
+  .cell.win .pts { color:var(--good); } .cell.lose .pts { color:var(--bad); }
+  .cell .who { color:var(--dim); font-size:12px; margin-top:2px; }
+  .endBtns { display:flex; gap:14px; }
+  /* pair list */
+  #pairList { display:flex; flex-direction:column; gap:10px; width:min(560px,90vw); }
+  #pairList button { margin:0; font-size:16px; padding:12px 22px; text-align:left; }
+  /* runs */
+  #runList { display:flex; flex-direction:column; gap:12px; width:min(640px,90vw); margin-bottom:22px; }
+  .runCard { display:flex; align-items:center; justify-content:space-between;
+             background:var(--panel); border:1px solid var(--line); border-radius:12px;
+             padding:16px 18px; gap:16px; }
+  .runCard .meta { text-align:left; }
+  .runCard .name { font-size:18px; font-weight:650; }
+  .runCard .detail { color:var(--dim); font-size:13px; margin-top:4px; }
+  .runCard .acts { display:flex; gap:10px; }
+  .runCard button { padding:9px 18px; font-size:14px; }
+  /* run editor */
+  .editor { display:grid; grid-template-columns:1fr 1fr; gap:26px; width:min(900px,92vw);
+            margin:18px 0 24px; align-items:start; }
+  .col { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+         padding:16px; min-height:220px; }
+  #availList { display:flex; flex-direction:column; gap:8px; }
+  .chip { background:#23232c; border:1px solid var(--line); border-radius:8px;
+          padding:10px 12px; font-size:14px; cursor:grab; }
+  .chip:hover { border-color:#5a5a68; }
+  .chip .n { color:var(--dim); margin-right:8px; font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+  #seqList { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;
+             min-height:80px; }
+  #seqList li { background:#20222b; border:1px solid var(--line); border-radius:8px;
+                padding:10px 12px; display:flex; align-items:center; gap:10px;
+                cursor:grab; font-size:14px; }
+  #seqList li .idx { color:var(--accent); font-family:ui-monospace,Menlo,monospace;
+                     font-weight:700; width:20px; }
+  #seqList li .acts { margin-left:auto; display:flex; gap:4px; }
+  #seqList li .acts button { padding:2px 8px; font-size:13px; background:#2c2c36;
+                             color:var(--ink); border-radius:6px; }
+  #seqEmpty { margin-top:8px; }
+  .runForm { display:flex; flex-direction:column; gap:14px; align-items:center; }
+  .runForm input { font-size:16px; padding:10px 14px; border-radius:8px;
+                   border:1px solid var(--line); background:#111116; color:var(--ink);
+                   width:min(420px,80vw); }
+  .row { display:flex; gap:14px; }
+  /* scoreboard */
+  table { border-collapse:collapse; width:min(800px,92vw); font-size:15px; }
+  th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.7px; }
+  td.rank { color:var(--accent); font-weight:700; width:40px; }
+  td.score { font-weight:700; }
+  .gold { color:#ffd76a !important; }
+  /* player screen */
+  #playerRunName { margin-bottom:6px; }
+  .playerForm { display:flex; flex-direction:column; gap:16px; align-items:center; margin-top:20px; }
+</style>
+</head>
+<body>
+<h1>Facedancer Trials</h1>
+<div class="sub">A Bene Gesserit training protocol — learn to see through the disguise</div>
+
+<nav id="nav">
+  <button class="tab active" data-screen="sSelect">Specimens</button>
+  <button class="tab" data-screen="sRuns">Training Runs</button>
+  <button class="tab" data-screen="sScoreboard">Records</button>
+</nav>
+
+<div id="sSelect" class="screen">
+  <h2>Select a specimen pair</h2>
+  <div id="pairList"></div>
+  <div class="dim" style="margin-top:18px">or invoke with a number key</div>
+</div>
+
+<div id="sRuns" class="screen">
+  <h2>Training Runs</h2>
+  <div id="runList"></div>
+  <button id="newRunBtn">+ Forge run</button>
+</div>
+
+<div id="sCreate" class="screen wide">
+  <h2 id="createTitle">Forge run</h2>
+  <div class="runForm">
+    <input id="runName" placeholder="Designation — e.g. Arrakis Protocol" maxlength="60">
+    <div class="editor">
+      <div class="col">
+        <h3>Available specimens</h3>
+        <div id="availList"></div>
+      </div>
+      <div class="col">
+        <h3>Assessment order — drag to reorder</h3>
+        <ol id="seqList"></ol>
+        <div id="seqEmpty" class="dim">Drag pairs here from the left</div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="saveRunBtn">Seal run</button>
+      <button id="cancelRunBtn" class="ghost">Cancel (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<div id="sScoreboard" class="screen wide">
+  <h2>Records</h2>
+  <h3>Initiates — highest acuity first</h3>
+  <table id="scoreTable" style="display:none">
+    <thead><tr><th></th><th>Initiate</th><th>Training run</th><th>Acuity</th><th>When</th></tr></thead>
+    <tbody id="scoreBody"></tbody>
+  </table>
+  <div id="scoreEmpty" class="dim">No records yet — complete a training run.</div>
+
+  <h3 style="margin-top:34px">Specimen difficulty — hardest to read first</h3>
+  <table id="pairTable" style="display:none">
+    <thead><tr><th></th><th>Specimen pair</th><th>Trials</th><th>Accuracy</th><th>Acuity / observation</th></tr></thead>
+    <tbody id="pairBody"></tbody>
+  </table>
+  <div id="pairEmpty" class="dim">No rounds played yet.</div>
+</div>
+
+<div id="sPlayer" class="screen">
+  <h2 id="playerRunName"></h2>
+  <div class="dim" id="playerRunMeta"></div>
+  <div class="playerForm">
+    <input id="playerName" placeholder="Initiate name" maxlength="30">
+    <button id="startRunBtn">Begin training (Enter)</button>
+  </div>
+</div>
+
+<div id="sReveal" class="screen">
+  <div class="sub" id="revealSub" style="margin-bottom:14px">Today's pair — study them</div>
+  <img id="revealImg" alt="the two celebrities">
+  <div class="names">
+    <span><b id="keyL">←</b><span id="nameL"></span></span>
+    <span><b id="keyR">→</b><span id="nameR"></span></span>
+  </div>
+  <div class="hint" id="revealHint">Press <kbd>Space</kbd> to begin the trial · 10 observations · 5 seconds each</div>
+</div>
+
+<div id="sRound" class="screen">
+  <div id="hud">
+    <span id="hPairWrap" style="display:none">pair <b id="hPair">1</b>/<b id="hPairTotal">1</b></span>
+    <span>observation <b id="hNum">1</b>/<b id="hTotal">10</b></span>
+    <span>acuity <b id="hScore">0</b></span>
+  </div>
+  <div id="frame">
+    <img id="cropImg" alt="">
+    <div id="ovGood" class="overlay">✓</div>
+    <div id="ovBad"  class="overlay">✗</div>
+    <div id="ovSlow" class="overlay">The disguise held</div>
+  </div>
+  <div id="bar"><div id="fill"></div></div>
+  <div class="legend"><span><b>←</b> <span id="legA"></span></span>
+                      <span><b>→</b> <span id="legB"></span></span></div>
+</div>
+
+<div id="sEnd" class="screen">
+  <div class="sub" id="endTitle">Trial complete</div>
+  <div id="total">0 / 50</div>
+  <div id="grid"></div>
+  <div class="endBtns">
+    <button id="again">Repeat trial (Space)</button>
+    <button id="switch" class="ghost">Choose pair (Esc)</button>
+  </div>
+  <div id="saveNote" class="dim" style="margin-top:14px"></div>
+</div>
+
+<button id="menuBtn" title="Back to the menu (Esc)">⌂ Menu</button>
+<button id="soundBtn" title="Toggle sound (M)">🔊</button>
+
+<audio id="bgAudio" src="audio/bg.mp3" loop preload="auto"></audio>
+<audio id="hitAudio" src="audio/hit.mp3" preload="auto"></audio>
+<audio id="missAudio" src="audio/miss.mp3" preload="auto"></audio>
+
+<script>
+const ROUND_SECONDS = 5, GAP_MS = 900, STORAGE_KEY = 'facedancer-state';
+const $ = id => document.getElementById(id);
+
+/* ---------- audio ---------- */
+const AUDIO_KEY = 'facedancer-muted';
+let muted = localStorage.getItem(AUDIO_KEY) === '1';
+const LISAN_CLIPS = ['01', '02', '03', '04', '05', '06'].map(n => `audio/lisan/lisan_${n}.mp3`);
+
+function playCelebration() {
+  if (muted) return;
+  const a = new Audio(LISAN_CLIPS[Math.floor(Math.random() * LISAN_CLIPS.length)]);
+  a.volume = 0.55;
+  a.play().catch(() => {});
+}
+
+function updateSoundBtn() { $('soundBtn').textContent = muted ? '🔇' : '🔊'; }
+
+function startAmbience() {
+  const bg = $('bgAudio');
+  bg.volume = 0.22;
+  if (!muted && bg.paused) bg.play().catch(() => {});
+}
+
+function stopAmbience() {
+  const bg = $('bgAudio');
+  if (!bg.paused) bg.pause();
+  bg.currentTime = 0;
+}
+
+function playSfx(id, volume = 0.45) {
+  if (muted) return;
+  const el = $(id);
+  el.currentTime = 0;
+  el.volume = volume;
+  el.play().catch(() => {});
+}
+
+function toggleSound() {
+  muted = !muted;
+  localStorage.setItem(AUDIO_KEY, muted ? '1' : '0');
+  const bg = $('bgAudio');
+  if (muted) bg.pause();
+  else if ($('sRound').classList.contains('active')) {
+    bg.volume = 0.22;
+    bg.play().catch(() => {});
+  }
+  updateSoundBtn();
+}
+
+let pairsIndex = [], pairCache = {}, app = { runs: [], scores: [], pairStats: {}, rounds: [] };
+// data lives at ../data when served from the repo (/game/), or at data/ when
+// the game is deployed self-contained (e.g. blog static dir)
+let DATA_BASE = '../data';
+
+async function loadPairsIndex() {
+  for (const base of ['../data', 'data']) {
+    try {
+      const r = await fetch(`${base}/pairs/index.json`, { cache: 'no-store' });
+      if (r.ok) { DATA_BASE = base; return await r.json(); }
+    } catch (e) { /* try next */ }
+  }
+  throw new Error('pairs index not found');
+}
+let pair = null, order = [], qi = 0, score = 0, results = [];
+let timerStart = 0, raf = null, answering = false, resultTimer = null;
+// run state
+let runMode = false, runQueue = [], runPos = 0, runTotal = 0, runMax = 0,
+    runBreakdown = [], currentRun = null, playerName = '';
+// create-run state
+let newRunSeq = [], dragSlug = null, editingRunId = null;
+
+/* ---------- persistence: server API, localStorage fallback ---------- */
+const store = {
+  async load() {
+    try {
+      const r = await fetch('../api/state');
+      if (r.ok) return await r.json();
+    } catch (e) { /* static server */ }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { runs: [], scores: [] }; }
+    catch (e) { return { runs: [], scores: [] }; }
+  },
+  async save(state) {
+    try {
+      const r = await fetch('../api/state', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state),
+      });
+      if (r.ok) return true;
+    } catch (e) { /* fall through */ }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return false;
+  },
+};
+
+/* ---------- screens ---------- */
+const MENU_SCREENS = ['sSelect', 'sRuns', 'sCreate', 'sScoreboard'];
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  $('nav').style.display = MENU_SCREENS.includes(id) ? 'flex' : 'none';
+  document.querySelectorAll('.tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.screen === id));
+  $('menuBtn').style.display = MENU_SCREENS.includes(id) ? 'none' : '';
+}
+
+async function init() {
+  const idx = await loadPairsIndex();
+  pairsIndex = idx.pairs || [];
+  app = await store.load();
+  app.runs = app.runs || [];
+  app.scores = app.scores || [];
+  app.pairStats = app.pairStats || {};
+  app.rounds = app.rounds || [];
+  updateSoundBtn();
+  buildPairList();
+  renderRuns();
+  renderScoreboard();
+  show('sSelect');
+}
+
+function buildPairList() {
+  const box = $('pairList'); box.innerHTML = '';
+  pairsIndex.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.textContent = `${i + 1} · ${p.nameA} / ${p.nameB}`;
+    b.onclick = () => loadPair(p.slug, false);
+    box.appendChild(b);
+  });
+}
+
+/* ---------- quick play ---------- */
+async function getPair(slug) {
+  if (!pairCache[slug]) {
+    pairCache[slug] = await (await fetch(`${DATA_BASE}/pairs/${slug}/pair.json`,
+      { cache: 'no-store' })).json();
+  }
+  return pairCache[slug];
+}
+
+async function loadPair(slug, inRun) {
+  pair = await getPair(slug);
+  runMode = inRun;
+  $('legA').textContent = pair.nameA;
+  $('legB').textContent = pair.nameB;
+  // caption sits under the actual faces in the reveal photo; revealOrder "ab"
+  // = A on the left (default), "ba" = B on the left. Keys follow the person.
+  const leftIsA = (pair.revealOrder || 'ab') === 'ab';
+  $('nameL').textContent = leftIsA ? pair.nameA : pair.nameB;
+  $('nameR').textContent = leftIsA ? pair.nameB : pair.nameA;
+  $('keyL').textContent = leftIsA ? '←' : '→';
+  $('keyR').textContent = leftIsA ? '→' : '←';
+  $('revealImg').src =
+    `${DATA_BASE}/pairs/${slug}/${pair.reveal}?v=${Date.now()}`;  // bust cached reveal
+  $('revealSub').textContent = runMode
+    ? `Specimen pair ${runPos + 1} of ${runQueue.length} — study them`
+    : "Today's pair — study them";
+  $('revealHint').innerHTML =
+    `Press <kbd>Space</kbd> to begin the trial · ${Math.min(10, pair.crops.length)} observations · 5 seconds each`;
+  show('sReveal');
+}
+
+/* ---------- round ---------- */
+function startRound() {
+  startAmbience();
+  order = [...pair.crops].sort(() => Math.random() - .5).slice(0, 10);
+  qi = 0; score = 0; results = [];
+  $('hScore').textContent = '0';
+  $('hTotal').textContent = order.length;
+  if (runMode) {
+    $('hPairWrap').style.display = '';
+    $('hPair').textContent = runPos + 1;
+    $('hPairTotal').textContent = runQueue.length;
+  } else {
+    $('hPairWrap').style.display = 'none';
+  }
+  show('sRound');
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (qi >= order.length) { endRound(); return; }
+  const q = order[qi];
+  $('hNum').textContent = qi + 1;
+  $('cropImg').src = `${DATA_BASE}/pairs/${pair.slug}/${q.file}`;
+  answering = true;
+  timerStart = performance.now();
+  raf = requestAnimationFrame(tick);
+}
+
+function tick() {
+  if (!answering) return;
+  const left = ROUND_SECONDS - (performance.now() - timerStart) / 1000;
+  const pct = Math.max(0, left / ROUND_SECONDS) * 100;
+  const fill = $('fill');
+  fill.style.width = pct + '%';
+  fill.classList.toggle('low', left < 1.5);
+  if (left <= 0) return settle(null);
+  raf = requestAnimationFrame(tick);
+}
+
+function answer(guess) { if (answering) settle(guess); }
+
+function settle(guess) {
+  answering = false;
+  cancelAnimationFrame(raf);
+  const left = Math.max(0, ROUND_SECONDS - (performance.now() - timerStart) / 1000);
+  const q = order[qi];
+  const correct = guess !== null && guess === q.celebrity;
+  const pts = correct ? Math.ceil(left) : 0;
+  score += pts; $('hScore').textContent = score;
+  results.push({ q, correct, pts, guess });
+  const ov = $(correct ? 'ovGood' : guess === null ? 'ovSlow' : 'ovBad');
+  playSfx(correct ? 'hitAudio' : 'missAudio', correct ? 0.45 : 0.55);
+  ov.classList.add('show');
+  if (!correct && guess !== null) $('frame').classList.add('shake');
+  resultTimer = setTimeout(() => {
+    ov.classList.remove('show'); $('frame').classList.remove('shake');
+    qi++; nextQuestion();
+  }, GAP_MS);
+}
+
+function cancelRound() {
+  stopAmbience();
+  answering = false;
+  cancelAnimationFrame(raf);
+  if (resultTimer) { clearTimeout(resultTimer); resultTimer = null; }
+  ['ovGood', 'ovBad', 'ovSlow'].forEach(id => $(id).classList.remove('show'));
+  $('frame').classList.remove('shake');
+}
+
+/* ---------- results ---------- */
+function endRound() {
+  const pairMax = order.length * ROUND_SECONDS;
+  recordPairStats(pairMax);
+  if (runMode) {
+    runTotal += score; runMax += pairMax;
+    runBreakdown.push({ slug: pair.slug, nameA: pair.nameA, nameB: pair.nameB,
+                        score, max: pairMax });
+  }
+  const lastPair = runMode && runPos === runQueue.length - 1;
+  $('endTitle').textContent = !runMode ? 'Trial complete'
+    : lastPair ? 'Training complete' : `Pair ${runPos + 1} / ${runQueue.length} assessed`;
+  $('total').textContent = !runMode
+    ? `${score}/${pairMax} · ${Math.round(score / pairMax * 100)}%`
+    : lastPair
+      ? `${runTotal}/${runMax} · ${Math.round(runTotal / runMax * 100)}%`
+      : `+${score} this pair · ${Math.round(score / pairMax * 100)}%`;
+  const grid = $('grid'); grid.innerHTML = '';
+  results.forEach(r => {
+    const c = document.createElement('div');
+    c.className = 'cell ' + (r.correct ? 'win' : 'lose');
+    const img = r.q.source || r.q.file;
+    c.innerHTML = `<img src="${DATA_BASE}/pairs/${pair.slug}/${img}">
+      <div class="pts">${r.correct ? '+' + r.pts : r.guess === null ? 'timeout' : '✗'}</div>
+      <div class="who">${r.q.celebrity === 'a' ? pair.nameA : pair.nameB}</div>`;
+    grid.appendChild(c);
+  });
+  $('saveNote').textContent = '';
+  // music runs through the whole training run without restarting, but stops
+  // when a standalone pair or the final pair of a run is finished
+  if (!runMode || lastPair) stopAmbience();
+  if (!runMode) {
+    $('again').textContent = 'Repeat trial (Space)';
+    $('switch').textContent = 'Choose pair (Esc)';
+  } else if (!lastPair) {
+    $('again').textContent = 'Next specimen pair (Space)';
+    $('switch').textContent = 'Exit training (Esc)';
+  } else {
+    $('again').textContent = 'Run the trials again';
+    $('switch').textContent = 'Back to training runs (Esc)';
+    saveScore();
+    // a random "Lisan al Gaib" chant only for a strong run (>= 85%)
+    if (runMax > 0 && runTotal / runMax >= 0.85) {
+      setTimeout(playCelebration, 450);
+    }
+  }
+  show('sEnd');
+}
+
+function recordPairStats(pairMax) {
+  const key = pair.slug;
+  const s = app.pairStats[key] ||
+    (app.pairStats[key] = { rounds: 0, images: 0, correct: 0, points: 0, maxPoints: 0 });
+  s.rounds += 1;
+  s.images += results.length;
+  s.maxPoints += pairMax;
+  results.forEach(r => {
+    if (r.correct) { s.correct += 1; s.points += r.pts; }
+  });
+  app.rounds.push({
+    player: playerName || (runMode ? 'Anonymous' : 'Quick play'),
+    runName: runMode && currentRun ? currentRun.name : null,
+    slug: pair.slug,
+    nameA: pair.nameA,
+    nameB: pair.nameB,
+    score,
+    max: pairMax,
+    images: results.length,
+    correct: results.filter(r => r.correct).length,
+    date: new Date().toISOString(),
+  });
+  store.save(app);
+  renderScoreboard();
+}
+
+async function saveScore() {
+  if (!currentRun) return;
+  const max = runMax;
+  app.scores.push({
+    player: playerName || 'Anonymous',
+    runId: currentRun.id,
+    runName: currentRun.name,
+    score: runTotal,
+    max,
+    pairs: runQueue.length,
+    breakdown: runBreakdown.map(b => ({ ...b })),
+    date: new Date().toISOString(),
+  });
+  await store.save(app);
+  renderScoreboard();
+  $('saveNote').textContent =
+    `Recorded in the annals · ${playerName || 'Anonymous'} — ${runTotal}/${max} (${Math.round(runTotal / max * 100)}%)`;
+}
+
+function againAction() {
+  if (!runMode) { show('sReveal'); return; }
+  if (runPos < runQueue.length - 1) {
+    runPos++;
+    loadPair(runQueue[runPos], true);
+  } else {
+    startRun(currentRun);   // replay the same run for the same player
+  }
+}
+
+/* ---------- runs ---------- */
+function renderRuns() {
+  const box = $('runList'); box.innerHTML = '';
+  if (!app.runs.length) {
+    box.innerHTML = '<div class="dim" style="text-align:center">No training runs yet — forge one below.</div>';
+    return;
+  }
+  app.runs.forEach(run => {
+    const card = document.createElement('div');
+    card.className = 'runCard';
+    const best = app.scores.filter(s => s.runId === run.id)
+      .reduce((m, s) => Math.max(m, s.score), 0);
+    card.innerHTML = `<div class="meta">
+        <div class="name">${escapeHtml(run.name)}</div>
+        <div class="detail">${run.pairs.length} specimen pair${run.pairs.length === 1 ? '' : 's'}${
+          best ? ` · best acuity ${best}` : ''}</div>
+      </div>
+      <div class="acts">
+        <button class="play">Train</button>
+        <button class="ghost edit">Amend</button>
+        <button class="ghost del">Erase</button>
+      </div>`;
+    card.querySelector('.play').onclick = () => openPlayer(run);
+    card.querySelector('.edit').onclick = () => openEditor(run);
+    card.querySelector('.del').onclick = async () => {
+      if (!confirm(`Erase training run "${run.name}"? Records remain.`)) return;
+      app.runs = app.runs.filter(r => r.id !== run.id);
+      await store.save(app);
+      renderRuns();
+    };
+    box.appendChild(card);
+  });
+}
+
+function openPlayer(run) {
+  currentRun = run;
+  playerName = '';
+  $('playerRunName').textContent = run.name;
+  $('playerRunMeta').textContent =
+    `${run.pairs.map(s => pairName(s)).join('  →  ')}`;
+  $('playerName').value = '';
+  show('sPlayer');
+  setTimeout(() => $('playerName').focus(), 50);
+  runMaxFor(run).then(max => {
+    $('playerRunMeta').textContent =
+      `${run.pairs.map(s => pairName(s)).join('  →  ')} · max ${max}`;
+  });
+}
+
+function pairName(slug) {
+  const p = pairsIndex.find(x => x.slug === slug);
+  return p ? `${p.nameA}/${p.nameB}` : slug;
+}
+
+async function runMaxFor(run) {
+  let max = 0;
+  for (const slug of run.pairs) {
+    const p = await getPair(slug);
+    max += Math.min(10, p.crops.length) * ROUND_SECONDS;
+  }
+  return max;
+}
+
+function startRun(run) {
+  currentRun = run;
+  playerName = ($('playerName').value || playerName || 'Anonymous').trim();
+  runQueue = [...run.pairs];
+  runPos = 0; runTotal = 0; runMax = 0; runBreakdown = []; runMode = true;
+  loadPair(runQueue[0], true);
+}
+
+/* ---------- create / edit run ---------- */
+function openEditor(run) {
+  editingRunId = run ? run.id : null;
+  newRunSeq = run ? [...run.pairs] : [];
+  $('runName').value = run ? run.name : '';
+  $('createTitle').textContent = run ? 'Amend run' : 'Forge run';
+  $('saveRunBtn').textContent = run ? 'Seal amendments' : 'Seal run';
+  renderEditor();
+  show('sCreate');
+}
+
+function closeEditor() {
+  editingRunId = null;
+  show('sRuns');
+  renderRuns();
+}
+
+function renderEditor() {
+  const avail = $('availList'); avail.innerHTML = '';
+  pairsIndex.filter(p => !newRunSeq.includes(p.slug)).forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.draggable = true;
+    chip.dataset.slug = p.slug;
+    chip.innerHTML = `<span class="n">+</span>${escapeHtml(p.nameA)} / ${escapeHtml(p.nameB)}`;
+    chip.addEventListener('dragstart', e => {
+      dragSlug = p.slug;
+      e.dataTransfer.setData('text/plain', p.slug);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    chip.addEventListener('click', () => { newRunSeq.push(p.slug); renderEditor(); });
+    avail.appendChild(chip);
+  });
+
+  const seq = $('seqList'); seq.innerHTML = '';
+  newRunSeq.forEach((slug, i) => {
+    const li = document.createElement('li');
+    li.draggable = true;
+    li.dataset.slug = slug;
+    li.innerHTML = `<span class="idx">${i + 1}</span>
+      <span>${escapeHtml(pairName(slug))}</span>
+      <span class="acts">
+        <button class="up" title="Move up">↑</button>
+        <button class="down" title="Move down">↓</button>
+        <button class="rm" title="Remove">×</button>
+      </span>`;
+    li.addEventListener('dragstart', e => {
+      dragSlug = slug;
+      e.dataTransfer.setData('text/plain', slug);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    li.querySelector('.up').onclick = () => { if (i > 0) { [newRunSeq[i-1], newRunSeq[i]] = [newRunSeq[i], newRunSeq[i-1]]; renderEditor(); } };
+    li.querySelector('.down').onclick = () => { if (i < newRunSeq.length - 1) { [newRunSeq[i+1], newRunSeq[i]] = [newRunSeq[i], newRunSeq[i+1]]; renderEditor(); } };
+    li.querySelector('.rm').onclick = () => { newRunSeq.splice(i, 1); renderEditor(); };
+    seq.appendChild(li);
+  });
+  $('seqEmpty').style.display = newRunSeq.length ? 'none' : '';
+}
+
+function seqIndexAt(clientY) {
+  const items = [...$('seqList').children];
+  for (let i = 0; i < items.length; i++) {
+    const r = items[i].getBoundingClientRect();
+    if (clientY < r.top + r.height / 2) return i;
+  }
+  return items.length;
+}
+
+async function saveNewRun() {
+  const name = $('runName').value.trim();
+  if (!name) { $('runName').focus(); return; }
+  if (!newRunSeq.length) return;
+  if (editingRunId) {
+    const run = app.runs.find(r => r.id === editingRunId);
+    if (run) {
+      run.name = name;
+      run.pairs = [...newRunSeq];
+      run.updatedAt = new Date().toISOString();
+    }
+  } else {
+    app.runs.push({
+      id: (crypto.randomUUID ? crypto.randomUUID() : 'run-' + Date.now()),
+      name,
+      pairs: [...newRunSeq],
+      createdAt: new Date().toISOString(),
+    });
+  }
+  editingRunId = null;
+  await store.save(app);
+  renderRuns();
+  show('sRuns');
+}
+
+/* ---------- scoreboard ---------- */
+function renderScoreboard() {
+  const pct = s => s.max ? s.score / s.max : 0;
+  const rows = [...app.scores].sort((a, b) =>
+    pct(b) - pct(a) || new Date(b.date) - new Date(a.date));
+  const table = $('scoreTable'), body = $('scoreBody');
+  table.style.display = rows.length ? '' : 'none';
+  $('scoreEmpty').style.display = rows.length ? 'none' : '';
+  body.innerHTML = '';
+  rows.forEach((s, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="rank ${i === 0 ? 'gold' : ''}">${i + 1}</td>
+      <td>${escapeHtml(s.player)}</td>
+      <td>${escapeHtml(s.runName)}${s.breakdown ? ' <span class="dim">▸</span>' : ''}</td>
+      <td class="score">${Math.round(pct(s) * 100)}% <span class="dim">(${s.score}/${s.max})</span></td>
+      <td class="dim">${new Date(s.date).toLocaleString(undefined,
+        { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>`;
+    body.appendChild(tr);
+    if (s.breakdown) {
+      const detail = document.createElement('tr');
+      detail.style.display = 'none';
+      const parts = [...s.breakdown].sort((a, b) =>
+        (b.max ? b.score / b.max : 0) - (a.max ? a.score / a.max : 0));
+      detail.innerHTML = `<td></td><td colspan="4" class="dim">${
+        parts.map(b =>
+          `${escapeHtml(b.nameA || b.slug)} / ${escapeHtml(b.nameB || '')}: ` +
+          `<b style="color:var(--ink)">${Math.round((b.max ? b.score / b.max : 0) * 100)}%</b> ` +
+          `(${b.score}/${b.max})`).join(' &nbsp;·&nbsp; ')}</td>`;
+      body.appendChild(detail);
+      tr.style.cursor = 'pointer';
+      tr.onclick = () => {
+        detail.style.display = detail.style.display === 'none' ? '' : 'none';
+      };
+    }
+  });
+
+  // pair difficulty across all players, hardest (lowest accuracy) first
+  const stats = Object.entries(app.pairStats || {})
+    .map(([slug, s]) => ({
+      slug, s,
+      acc: s.images ? s.correct / s.images : 0,
+      ppi: s.images ? s.points / s.images : 0,
+    }))
+    .sort((a, b) => a.acc - b.acc || b.s.images - a.s.images);
+  const pTable = $('pairTable'), pBody = $('pairBody');
+  pTable.style.display = stats.length ? '' : 'none';
+  $('pairEmpty').style.display = stats.length ? 'none' : '';
+  pBody.innerHTML = '';
+  stats.forEach((x, i) => {
+    const p = pairsIndex.find(q => q.slug === x.slug);
+    const name = p ? `${p.nameA} / ${p.nameB}` : x.slug;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="rank ${i === 0 ? 'gold' : ''}">${i + 1}</td>
+      <td>${escapeHtml(name)}</td>
+      <td>${x.s.rounds}</td>
+      <td class="score">${Math.round(x.acc * 100)}%</td>
+      <td class="dim">${x.ppi.toFixed(1)} / 5</td>`;
+    pBody.appendChild(tr);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll('.tab').forEach(t =>
+  t.onclick = () => { cancelRound(); show(t.dataset.screen); });
+
+$('menuBtn').onclick = () => { cancelRound(); show('sSelect'); };
+$('soundBtn').onclick = toggleSound;
+$('newRunBtn').onclick = () => openEditor(null);
+$('cancelRunBtn').onclick = closeEditor;
+$('saveRunBtn').onclick = saveNewRun;
+$('again').onclick = againAction;
+$('switch').onclick = () => {
+  cancelRound();
+  if (runMode && runPos < runQueue.length - 1) show('sRuns');
+  else if (runMode) show('sRuns');
+  else show('sSelect');
+};
+$('startRunBtn').onclick = () => startRun(currentRun);
+$('playerName').addEventListener('keydown', e => { if (e.key === 'Enter') startRun(currentRun); });
+
+const seqEl = $('seqList');
+seqEl.addEventListener('dragover', e => { e.preventDefault(); });
+seqEl.addEventListener('drop', e => {
+  e.preventDefault();
+  if (!dragSlug) return;
+  const idx = seqIndexAt(e.clientY);
+  const old = newRunSeq.indexOf(dragSlug);
+  let insert = idx;
+  if (old !== -1) {
+    newRunSeq.splice(old, 1);
+    if (old < idx) insert--;
+  }
+  newRunSeq.splice(Math.max(0, Math.min(insert, newRunSeq.length)), 0, dragSlug);
+  dragSlug = null;
+  renderEditor();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if ($('sSelect').classList.contains('active') && /^[1-9]$/.test(k)) {
+    const pick = pairsIndex[Number(k) - 1];
+    if (pick) loadPair(pick.slug, false);
+    return;
+  }
+  if (k === 'arrowleft') { e.preventDefault(); answer('a'); }
+  else if (k === 'arrowright') { e.preventDefault(); answer('b'); }
+  else if (k === 'escape') {
+    if ($('sCreate').classList.contains('active')) { closeEditor(); }
+    else if (runMode && $('sEnd').classList.contains('active')) show('sRuns');
+    else { cancelRound(); show('sSelect'); }
+  }
+  else if (k === 'm') toggleSound();
+  else if (k === ' ') {
+    e.preventDefault();
+    if ($('sReveal').classList.contains('active')) startRound();
+    else if ($('sEnd').classList.contains('active')) againAction();
+    else if ($('sPlayer').classList.contains('active')) startRun(currentRun);
+  }
+});
+
+init().catch(err => {
+  show('sSelect');
+  $('pairList').innerHTML = `<div class="dim">Could not load pairs: ${escapeHtml(err.message)}<br><br>
+    Run <kbd>python3 serve.py</kbd> (or <kbd>python3 -m http.server 8080</kbd>) from the repo root and open
+    <kbd>http://localhost:8080/game/</kbd>.</div>`;
+});
+</script>
+</body>
+</html>
