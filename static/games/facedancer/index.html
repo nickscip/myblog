@@ -127,6 +127,42 @@
   /* player screen */
   #playerRunName { margin-bottom:6px; }
   .playerForm { display:flex; flex-direction:column; gap:16px; align-items:center; margin-top:20px; }
+  /* touch controls */
+  .answers { display:none; width:min(70vmin,520px); gap:10px; margin-top:14px; }
+  .answers button { flex:1; padding:14px 10px; font-size:15px; border-radius:10px;
+                    background:var(--panel); color:var(--ink); border:1px solid var(--line);
+                    font-weight:600; }
+  .answers button:active { background:#26262e; }
+  #startBtn { margin-top:16px; }
+  @media (hover: none), (max-width: 760px) {
+    .answers { display:flex; }
+  }
+  /* mobile layout */
+  @media (max-width: 700px) {
+    h1 { font-size:22px; margin-top:18px; }
+    .sub { font-size:13px; padding:0 12px; text-align:center; }
+    #nav { gap:2px; }
+    .tab { padding:7px 10px; font-size:13px; }
+    #hud { gap:16px; font-size:13px; }
+    #frame { width:min(88vw, 92vmin); }
+    #bar { width:min(88vw, 92vmin); }
+    .legend { gap:20px; font-size:13px; flex-wrap:wrap; justify-content:center; }
+    #total { font-size:40px; }
+    #grid { grid-template-columns:repeat(2, 1fr); width:min(92vw,420px); }
+    .cell img { height:130px; }
+    .names { gap:24px; font-size:16px; flex-wrap:wrap; justify-content:center; }
+    #revealImg { max-width:92vw; max-height:52vh; }
+    .editor { grid-template-columns:1fr; gap:14px; }
+    .runCard { flex-direction:column; align-items:flex-start; }
+    .runCard .acts { width:100%; }
+    .runCard .acts button { flex:1; }
+    table { font-size:13px; }
+    th, td { padding:8px 8px; }
+    #menuBtn, #soundBtn { top:10px; padding:6px 12px; font-size:13px; }
+    .endBtns { flex-direction:column; width:min(88vw,360px); }
+    .endBtns button { width:100%; }
+    .answers { width:min(88vw, 92vmin); }
+  }
 </style>
 </head>
 <body>
@@ -207,6 +243,7 @@
     <span><b id="keyR">→</b><span id="nameR"></span></span>
   </div>
   <div class="hint" id="revealHint">Press <kbd>Space</kbd> to begin the trial · 10 observations · 5 seconds each</div>
+  <button id="startBtn">Begin the trial</button>
 </div>
 
 <div id="sRound" class="screen">
@@ -224,6 +261,10 @@
   <div id="bar"><div id="fill"></div></div>
   <div class="legend"><span><b>←</b> <span id="legA"></span></span>
                       <span><b>→</b> <span id="legB"></span></span></div>
+  <div class="answers">
+    <button id="answerA">← <span id="ansA"></span></button>
+    <button id="answerB"><span id="ansB"></span> →</button>
+  </div>
 </div>
 
 <div id="sEnd" class="screen">
@@ -389,6 +430,8 @@ async function loadPair(slug, inRun) {
   runMode = inRun;
   $('legA').textContent = pair.nameA;
   $('legB').textContent = pair.nameB;
+  $('ansA').textContent = pair.nameA;
+  $('ansB').textContent = pair.nameB;
   // caption sits under the actual faces in the reveal photo; revealOrder "ab"
   // = A on the left (default), "ba" = B on the left. Keys follow the person.
   const leftIsA = (pair.revealOrder || 'ab') === 'ab';
@@ -819,6 +862,9 @@ $('newRunBtn').onclick = () => openEditor(null);
 $('cancelRunBtn').onclick = closeEditor;
 $('saveRunBtn').onclick = saveNewRun;
 $('again').onclick = againAction;
+$('startBtn').onclick = startRound;
+$('answerA').onclick = () => answer('a');
+$('answerB').onclick = () => answer('b');
 $('switch').onclick = () => {
   cancelRound();
   if (runMode && runPos < runQueue.length - 1) show('sRuns');
