@@ -1,0 +1,132 @@
+{
+  "slug": "elvis-khloe",
+  "nameA": "Elvis Presley",
+  "nameB": "Khloé Kardashian",
+  "source": "",
+  "images": [
+    {
+      "file": "split/01_L.jpg",
+      "celebrity": "a",
+      "source": "original/img01.jpg"
+    },
+    {
+      "file": "split/01_R.jpg",
+      "celebrity": "b",
+      "source": "original/img01.jpg"
+    },
+    {
+      "file": "split/02_L.jpg",
+      "celebrity": "a",
+      "source": "original/img02.jpg"
+    },
+    {
+      "file": "split/02_R.jpg",
+      "celebrity": "b",
+      "source": "original/img02.jpg"
+    },
+    {
+      "file": "split/03_L.jpg",
+      "celebrity": "b",
+      "source": "original/img03.jpg"
+    },
+    {
+      "file": "split/04_L.jpg",
+      "celebrity": "b",
+      "source": "original/img04.jpg"
+    },
+    {
+      "file": "split/04_R.jpg",
+      "celebrity": "a",
+      "source": "original/img04.jpg"
+    },
+    {
+      "file": "split/05_L.jpg",
+      "celebrity": "a",
+      "source": "original/img05.jpg"
+    },
+    {
+      "file": "split/05_R.jpg",
+      "celebrity": "b",
+      "source": "original/img05.jpg"
+    },
+    {
+      "file": "split/06_L.jpg",
+      "celebrity": "b",
+      "source": "original/img06.jpg"
+    },
+    {
+      "file": "split/06_R.jpg",
+      "celebrity": "a",
+      "source": "original/img06.jpg"
+    }
+  ],
+  "crops": [
+    {
+      "file": "crops/crop_01.jpg",
+      "celebrity": "a",
+      "source": "split/01_L.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_02.jpg",
+      "celebrity": "b",
+      "source": "split/01_R.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_03.jpg",
+      "celebrity": "a",
+      "source": "split/02_L.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_04.jpg",
+      "celebrity": "b",
+      "source": "split/02_R.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_05.jpg",
+      "celebrity": "b",
+      "source": "split/03_L.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_06.jpg",
+      "celebrity": "b",
+      "source": "split/04_L.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_07.jpg",
+      "celebrity": "a",
+      "source": "split/04_R.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_08.jpg",
+      "celebrity": "a",
+      "source": "split/05_L.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_09.jpg",
+      "celebrity": "b",
+      "source": "split/05_R.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_10.jpg",
+      "celebrity": "b",
+      "source": "split/06_L.jpg",
+      "method": "yunet"
+    },
+    {
+      "file": "crops/crop_11.jpg",
+      "celebrity": "a",
+      "source": "split/06_R.jpg",
+      "method": "yunet"
+    }
+  ],
+  "reveal": "reveal.jpg"
+}

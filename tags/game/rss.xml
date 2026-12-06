@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>My Blog - game</title>
+      <link>https://nickscip.xyz</link>
+      <description>Nickolas &quot;Nick&quot; Scipione&#x27;s blog — an Austin-based AI Engineer writing about whatever comes to mind.</description>
+      <generator>Zola</generator>
+      <language>en</language>
+      <atom:link href="https://nickscip.xyz/tags/game/rss.xml" rel="self" type="application/rss+xml"/>
+      
+    </channel>
+</rss>
