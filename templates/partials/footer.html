@@ -1,9 +1,11 @@
 {%- set rel_attributes = macros_rel_attributes::rel_attributes() | trim -%}
 
 <footer id="site-footer">
+	{%- if current_path is defined and current_path is starting_with("/blog/") %}
 	<div class="not-ai-badge">
 		<span class="not-ai-badge-icon">&#9998;</span> Not Written by AI
 	</div>
+	{%- endif %}
 
 	{%- if config.extra.footer.links %}
 		<nav>
